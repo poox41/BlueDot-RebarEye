@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>工业视觉识别演示</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(38, 111, 255, 0.18), transparent 36%),
+        linear-gradient(180deg, #f5f7fb 0%, #eef2f8 100%);
+      color: #172033;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: #667085;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    .header h1 {
+      margin-bottom: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #e9f0ff;
+      color: #2458d3;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card {
+      margin-bottom: 14px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 14px 35px rgba(16, 24, 40, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .section-title {
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #344054;
+    }
+
+    .model-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .model-tab {
+      min-height: 82px;
+      border: 1px solid #d9e2f2;
+      border-radius: 16px;
+      background: #f8fafc;
+      padding: 12px 8px;
+      color: #475467;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .model-tab.active {
+      border-color: #2f6bff;
+      background: linear-gradient(180deg, #eef4ff 0%, #ffffff 100%);
+      color: #1d4ed8;
+      box-shadow: 0 8px 20px rgba(47, 107, 255, 0.16);
+    }
+
+    .model-icon { font-size: 24px; }
+
+    .model-desc {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f5f8ff;
+    }
+
+    .model-desc h3 {
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .model-desc p {
+      margin-bottom: 0;
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .guide-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .guide-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: #475467;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .guide-item b {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e9f0ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-box {
+      position: relative;
+      display: block;
+      height: 260px;
+      border-radius: 20px;
+      border: 1.5px dashed #adc1e8;
+      background: #f8fbff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .upload-placeholder {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .camera-icon {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      background: #e9f0ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .upload-placeholder p {
+      margin-bottom: 5px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .upload-placeholder span {
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .viewfinder {
+      position: absolute;
+      left: 17%;
+      top: 10%;
+      width: 66%;
+      height: 80%;
+      border: 2px solid rgba(47, 107, 255, 0.72);
+      border-radius: 18px;
+      pointer-events: none;
+      display: none;
+    }
+
+    .viewfinder::before,
+    .viewfinder::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      bottom: 8%;
+      width: 1px;
+      background: rgba(47, 107, 255, 0.5);
+    }
+
+    .viewfinder::after {
+      left: 35%;
+      box-shadow: 55px 0 0 rgba(47, 107, 255, 0.35);
+    }
+
+    .viewfinder-text {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(23, 32, 51, 0.72);
+      color: #fff;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .preview-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .reupload-mask {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+      padding: 10px;
+      text-align: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62));
+    }
+
+    input[type="file"] { display: none; }
+
+    .primary-button {
+      width: 100%;
+      height: 48px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #246bfe 0%, #174bdc 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(36, 107, 254, 0.28);
+      cursor: pointer;
+    }
+
+    .primary-button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .error-card {
+      display: none;
+      color: #b42318;
+      background: #fff4f2;
+      border-color: #ffd5cf;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .result-card { display: none; }
+
+    .result-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-header h2 {
+      margin-bottom: 0;
+      font-size: 20px;
+    }
+
+    .result-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .success { background: #e7f8ef; color: #087443; }
+    .warning { background: #fff3d6; color: #b54708; }
+    .danger { background: #fff1f3; color: #c01048; }
+
+    .result-main {
+      margin-bottom: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #eef4ff 0%, #f8fbff 100%);
+    }
+
+    .result-main span {
+      display: block;
+      margin-bottom: 6px;
+      color: #667085;
+      font-size: 12px;
+    }
+
+    .result-main strong {
+      color: #174bdc;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-item {
+      padding: 12px;
+      border-radius: 16px;
+      background: #f7f9fc;
+    }
+
+    .metric-item span {
+      display: block;
+      color: #667085;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric-item strong {
+      color: #101828;
+      font-size: 15px;
+    }
+
+    .meter-value-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #eef4ff 0%, #f8fbff 100%);
+    }
+
+    .meter-value-box span { color: #667085; font-size: 13px; }
+    .meter-value-box strong { color: #174bdc; font-size: 34px; line-height: 1; }
+    .meter-value-box em { color: #475467; font-size: 14px; font-style: normal; font-weight: 700; }
+
+    .summary {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f8fafc;
+      color: #475467;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .api-tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    code { color: #174bdc; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">BlueDot Edge AI Demo</p>
+        <h1>工业视觉识别演示</h1>
+      </div>
+      <span class="badge">手机版</span>
+    </header>
+
+    <section class="card">
+      <div class="section-title">选择识别模型</div>
+      <div class="model-tabs">
+        <button class="model-tab active" data-model="rebar">
+          <span class="model-icon">📏</span>
+          <span>钢筋直线度检测</span>
+        </button>
+        <button class="model-tab" data-model="meter">
+          <span class="model-icon">🔢</span>
+          <span>仪表盘读数</span>
+        </button>
+      </div>
+
+      <div class="model-desc">
+        <h3 id="modelTitle">中广核 · 钢筋直线度与偏移检测</h3>
+        <p id="modelDesc">基于导轨基准线识别多根钢筋的直线度、平行度、偏移量和落槽异常，输出合格判定与复核建议。</p>
+        <div id="guideCard" class="guide-card">
+          <div class="guide-item"><b>1</b><span>请尽量拍到导轨两侧边缘，便于建立基准线。</span></div>
+          <div class="guide-item"><b>2</b><span>请从钢筋延伸方向拍摄，避免大角度斜拍。</span></div>
+          <div class="guide-item"><b>3</b><span>若远端严重模糊，系统会提示建议重拍或人工复核。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">拍照上传</div>
+
+      <label class="upload-box" for="fileInput">
+        <div id="uploadPlaceholder" class="upload-placeholder">
+          <div class="camera-icon">📷</div>
+          <p>点击拍照或选择图片</p>
+          <span id="uploadHint">请将导轨与钢筋尽量放入取景区域</span>
+        </div>
+        <img id="previewImage" class="preview-image" alt="图片预览" />
+        <div id="viewfinder" class="viewfinder">
+          <div class="viewfinder-text">导轨 / 钢筋检测区域</div>
+        </div>
+        <div id="reuploadMask" class="reupload-mask">点击重新拍照 / 选择图片</div>
+      </label>
+
+      <input id="fileInput" type="file" accept="image/*" capture="environment" />
+
+      <button id="recognizeBtn" class="primary-button" disabled>开始钢筋检测</button>
+
+      <div class="api-tip">
+        当前 HTML 默认走本地模拟结果。接后端时，把 JS 里的 <code>USE_MOCK = false</code>，并实现 <code>POST /api/vision/recognize</code> 即可。
+      </div>
+    </section>
+
+    <section id="errorCard" class="card error-card"></section>
+
+    <section id="resultCard" class="card result-card">
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">Recognition Result</p>
+          <h2>识别结果</h2>
+        </div>
+        <span id="resultBadge" class="result-badge success">识别成功</span>
+      </div>
+
+      <div id="resultBody"></div>
+    </section>
+  </main>
+
+  <script>
+    // 演示阶段建议保持 true；接真实后端时改为 false
+    const USE_MOCK = true;
+    const API_URL = "/api/vision/recognize";
+
+    const modelConfig = {
+      rebar: {
+        modelType: "rebar_straightness_offset",
+        title: "中广核 · 钢筋直线度与偏移检测",
+        desc: "基于导轨基准线识别多根钢筋的直线度、平行度、偏移量和落槽异常，输出合格判定与复核建议。",
+        buttonText: "开始钢筋检测",
+        uploadHint: "请将导轨与钢筋尽量放入取景区域",
+        showGuide: true
+      },
+      meter: {
+        modelType: "meter_ocr",
+        title: "OCR · 工业仪表盘读数识别",
+        desc: "拍摄数字仪表、指针仪表或设备面板，自动识别读数、单位、置信度与复核状态。",
+        buttonText: "开始仪表识别",
+        uploadHint: "请将仪表盘正对镜头并保持读数清晰",
+        showGuide: false
+      }
+    };
+
+    let currentModel = "rebar";
+    let selectedFile = null;
+
+    const tabs = document.querySelectorAll(".model-tab");
+    const modelTitle = document.getElementById("modelTitle");
+    const modelDesc = document.getElementById("modelDesc");
+    const guideCard = document.getElementById("guideCard");
+    const uploadHint = document.getElementById("uploadHint");
+    const viewfinder = document.getElementById("viewfinder");
+    const fileInput = document.getElementById("fileInput");
+    const previewImage = document.getElementById("previewImage");
+    const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+    const reuploadMask = document.getElementById("reuploadMask");
+    const recognizeBtn = document.getElementById("recognizeBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultBody = document.getElementById("resultBody");
+    const resultBadge = document.getElementById("resultBadge");
+    const errorCard = document.getElementById("errorCard");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        currentModel = tab.dataset.model;
+        updateModelView();
+        clearResult();
+      });
+    });
+
+    fileInput.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showError("请上传图片文件");
+        return;
+      }
+
+      selectedFile = file;
+      const previewUrl = URL.createObjectURL(file);
+      previewImage.src = previewUrl;
+      previewImage.style.display = "block";
+      uploadPlaceholder.style.display = "none";
+      viewfinder.style.display = currentModel === "rebar" ? "block" : "none";
+      reuploadMask.style.display = "block";
+      recognizeBtn.disabled = false;
+      clearResult();
+    });
+
+    recognizeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      recognizeBtn.disabled = true;
+      recognizeBtn.textContent = "识别中...";
+      clearError();
+      clearResult();
+
+      try {
+        const result = USE_MOCK ? await mockRecognize(currentModel) : await requestRecognize();
+        renderResult(result);
+      } catch (error) {
+        showError(error.message || "识别失败，请检查接口或图片质量");
+      } finally {
+        recognizeBtn.disabled = false;
+        recognizeBtn.textContent = modelConfig[currentModel].buttonText;
+      }
+    });
+
+    function updateModelView() {
+      const config = modelConfig[currentModel];
+      modelTitle.textContent = config.title;
+      modelDesc.textContent = config.desc;
+      uploadHint.textContent = config.uploadHint;
+      guideCard.style.display = config.showGuide ? "grid" : "none";
+      recognizeBtn.textContent = config.buttonText;
+      viewfinder.style.display = previewImage.style.display === "block" && currentModel === "rebar" ? "block" : "none";
+    }
+
+    async function requestRecognize() {
+      const config = modelConfig[currentModel];
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("modelType", config.modelType);
+      formData.append("sceneName", config.title);
+
+      const response = await fetch(API_URL, { method: "POST", body: formData });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.msg || "识别接口请求失败");
+      }
+
+      return data.data || data.result || data.content || data;
+    }
+
+    function mockRecognize(model) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          if (model === "rebar") {
+            // 演示时模拟一个“异常 / 需复核”结果，更贴近你发的异常样本
+            resolve({
+              success: true,
+              status: "warning",
+              result: "需复核",
+              defectType: "钢筋偏移 / 平行度异常",
+              maxOffset: 5.6,
+              avgOffset: 2.1,
+              abnormalPosition: "近端至中段",
+              confidence: 0.88,
+              imageQuality: "局部模糊",
+              suggestion: "建议人工复核",
+              costTime: 920,
+              summary: "检测到钢筋与导轨基准线存在一定偏移，部分区域平行度异常；远端区域存在虚化，建议复核钢筋是否正确落槽。"
+            });
+          } else {
+            resolve({
+              success: true,
+              reading: "36.8",
+              unit: "MPa",
+              meterType: "数字仪表",
+              confidence: 0.91,
+              costTime: 740,
+              summary: "仪表区域检测成功，读数清晰，识别结果可直接用于巡检记录。"
+            });
+          }
+        }, 900);
+      });
+    }
+
+    function renderResult(result) {
+      resultCard.style.display = "block";
+
+      if (currentModel === "rebar") {
+        const status = result.status || (result.result === "合格" ? "success" : "warning");
+        const badgeClass = status === "success" ? "success" : status === "danger" ? "danger" : "warning";
+        resultBadge.textContent = result.result || (status === "success" ? "合格" : "需复核");
+        resultBadge.className = "result-badge " + badgeClass;
+
+        resultBody.innerHTML = `
+          <div class="result-main">
+            <span>检测结论</span>
+            <strong>${result.result || "需复核"}</strong>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-item"><span>异常类型</span><strong>${result.defectType || "钢筋偏移 / 平行度异常"}</strong></div>
+            <div class="metric-item"><span>异常位置</span><strong>${result.abnormalPosition || "--"}</strong></div>
+            <div class="metric-item"><span>最大偏移</span><strong>${formatValue(result.maxOffset, "mm")}</strong></div>
+            <div class="metric-item"><span>平均偏移</span><strong>${formatValue(result.avgOffset, "mm")}</strong></div>
+            <div class="metric-item"><span>图片质量</span><strong>${result.imageQuality || "可判定"}</strong></div>
+            <div class="metric-item"><span>置信度</span><strong>${formatPercent(result.confidence)}</strong></div>
+            <div class="metric-item"><span>处理耗时</span><strong>${formatValue(result.costTime, "ms")}</strong></div>
+            <div class="metric-item"><span>处理建议</span><strong>${result.suggestion || "建议复核"}</strong></div>
+          </div>
+          <p class="summary">${result.summary || "系统已完成钢筋直线度与偏移检测，可用于现场快速判断是否存在偏移、不平行、未正确落槽等风险。"}</p>
+        `;
+      } else {
+        const ok = !!result.success;
+        resultBadge.textContent = ok ? "识别成功" : "需复核";
+        resultBadge.className = "result-badge " + (ok ? "success" : "warning");
+
+        resultBody.innerHTML = `
+          <div class="meter-value-box">
+            <span>仪表读数</span>
+            <strong>${result.reading || "--"}</strong>
+            <em>${result.unit || ""}</em>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-item"><span>仪表类型</span><strong>${result.meterType || "未知"}</strong></div>
+            <div class="metric-item"><span>置信度</span><strong>${formatPercent(result.confidence)}</strong></div>
+            <div class="metric-item"><span>识别状态</span><strong>${ok ? "识别成功" : "需人工复核"}</strong></div>
+            <div class="metric-item"><span>处理耗时</span><strong>${formatValue(result.costTime, "ms")}</strong></div>
+          </div>
+          <p class="summary">${result.summary || "系统已完成仪表盘读数识别，可用于巡检、抄表、设备状态采集等工业场景。"}</p>
+        `;
+      }
+    }
+
+    function formatPercent(value) {
+      if (value === undefined || value === null || Number.isNaN(Number(value))) return "--";
+      const num = Number(value);
+      return num <= 1 ? Math.round(num * 100) + "%" : Math.round(num) + "%";
+    }
+
+    function formatValue(value, unit) {
+      if (value === undefined || value === null || value === "") return "--";
+      return `${value}${unit || ""}`;
+    }
+
+    function showError(message) {
+      errorCard.textContent = message;
+      errorCard.style.display = "block";
+    }
+
+    function clearError() {
+      errorCard.textContent = "";
+      errorCard.style.display = "none";
+    }
+
+    function clearResult() {
+      resultCard.style.display = "none";
+      resultBody.innerHTML = "";
+      clearError();
+    }
+  </script>
+</body>
+</html>
