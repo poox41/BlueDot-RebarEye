@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>工业视觉识别演示</title>
+  <title>RebarEye · 钢筋视觉检测系统</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -667,17 +667,17 @@
   <main class="page">
     <header class="header">
       <div>
-        <p class="eyebrow">BlueDot Edge AI Demo</p>
-        <h1>钢筋状态识别演示</h1>
+        <p class="eyebrow">BAMS YOLOv5 推理服务</p>
+        <h1>RebarEye · 钢筋视觉检测系统</h1>
       </div>
-      <span class="badge">BAMS Demo</span>
+      <span class="badge">YOLOv5</span>
     </header>
 
     <section class="card">
       <div class="section-title">识别模型</div>
       <div class="model-desc">
-        <h3 id="modelTitle">钢筋传输状态识别</h3>
-        <p id="modelDesc">上传现场图片后，系统调用 BAMS YOLOv5 推理接口，返回钢筋状态识别结果。当前类别为：正常、交叉。</p>
+        <h3 id="modelTitle">钢筋视觉状态识别</h3>
+        <p id="modelDesc">上传现场图片后，系统通过 BAMS 调用 YOLOv5 推理服务，返回钢筋视觉检测结果。当前类别为：正常、交叉。</p>
         <div id="guideCard" class="guide-card"></div>
       </div>
     </section>
@@ -738,8 +738,8 @@
 
     const modelConfig = {
       rebar: {
-        title: "钢筋传输状态识别",
-        desc: "上传现场图片后，系统调用 BAMS YOLOv5 推理接口，返回钢筋状态识别结果。当前类别为：正常、交叉。",
+        title: "钢筋视觉状态识别",
+        desc: "上传现场图片后，系统通过 BAMS 调用 YOLOv5 推理服务，返回钢筋视觉检测结果。当前类别为：正常、交叉。",
         buttonText: "开始钢筋检测",
         uploadHint: "请将钢筋与导轨尽量放入取景区域",
         showGuide: false
